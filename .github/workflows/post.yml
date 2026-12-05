@@ -1,11 +1,9 @@
-yaml
-name: Post GRAM Price
 
+name: Post GRAM Price
 on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
-
 jobs:
   send-price:
     runs-on: ubuntu-latest
@@ -22,6 +20,4 @@ jobs:
             exit 1
           fi
           FORMATTED_PRICE=$(printf "%.4f" "$PRICE")
-          curl -s -X POST "https://telegram.org{BOT_TOKEN}/sendMessage" \
-            -d chat_id="$CHAT_ID" \
-            -d text="Цена GRAM: \$${FORMATTED_PRICE}"
+          curl -s -X POST "https://telegram.org{BOT_TOKEN}/sendMessage" -d chat_id="$CHAT_ID" -d text="Цена GRAM: \$${FORMATTED_PRICE}"
