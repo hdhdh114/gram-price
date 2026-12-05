@@ -1,0 +1,21 @@
+name: Post GRAM Price
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  send-price:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get GRAM Price and Send to Telegram
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: |
+          PRICE=$(curl -s "https://coingecko.com" | grep -oP '"usd":\K[0-9.]+')
+          FORMATTED_PRICE=$(printf "%.2f" "$PRICE")
+          curl -s -X POST "https://telegram.org" \
+            -d chat_id="$CHAT_ID" \
+            -d text="${FORMATTED_PRICE}$"
