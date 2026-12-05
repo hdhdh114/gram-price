@@ -9,13 +9,12 @@ jobs:
   send-price:
     runs-on: ubuntu-latest
     steps:
-      - name: Get GRAM Price and Send to Telegram
-        env:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-          CHAT_ID: ${{ secrets.CHAT_ID }}
-        run: |
-          PRICE=$(curl -s "https://coingecko.com" | grep -oP '"usd":\K[0-9.]+')
-          FORMATTED_PRICE=$(printf "%.2f" "$PRICE")
-          curl -s -X POST "https://telegram.org" \
-            -d chat_id="$CHAT_ID" \
-            -d text="${FORMATTED_PRICE}$"
+          CHANNEL_ID: ${{ secrets.CHAT_ID }}
+        run: python bot.py
