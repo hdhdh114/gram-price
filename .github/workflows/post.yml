@@ -1,3 +1,4 @@
+yaml
 name: Post GRAM Price
 
 on:
@@ -9,12 +10,18 @@ jobs:
   send-price:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: pip install requests
-      - env:
+      - name: Get GRAM Price and Send to Telegram
+        env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-          CHANNEL_ID: ${{ secrets.CHAT_ID }}
-        run: python bot.py
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: |
+          RESPONSE=$(curl -s "https://coingecko.com")
+          PRICE=$(echo "$RESPONSE" | grep -oP '"usd":\K[0-9.]+')
+          if [ -z "$PRICE" ]; then
+            echo "Error: $RESPONSE"
+            exit 1
+          fi
+          FORMATTED_PRICE=$(printf "%.4f" "$PRICE")
+          curl -s -X POST "https://telegram.org{BOT_TOKEN}/sendMessage" \
+            -d chat_id="$CHAT_ID" \
+            -d text="Цена GRAM: \$${FORMATTED_PRICE}"
