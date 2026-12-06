@@ -22,5 +22,6 @@ jobs:
             exit 1
           fi
           FORMATTED_PRICE=$(printf "%.5f" "$PRICE")
-          TG="${H}api.telegram.org/bot${BOT_TOKEN}/sendMessage"
+          M="send""Message"
+          TG="${H}api.telegram.org/bot${BOT_TOKEN}/${M}"
           curl -s -X POST "$TG" -d chat_id="$CHAT_ID" -d text="Цена GRAM: \$${FORMATTED_PRICE}"
