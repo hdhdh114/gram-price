@@ -7,21 +7,8 @@ jobs:
   send-price:
     runs-on: ubuntu-latest
     steps:
-      - name: Get GRAM Price and Send to Telegram
+      - uses: actions/checkout@v4
+      - run: python3 bot.py
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
-        run: |
-          H="https://"
-          API="${H}api.ston.fi/v1/assets/"
-          ADDR="EQC47093oX5Xhb0xuk2lCr2RhS8rj-vul61u4W2UH5ORmG_O"
-          RESPONSE=$(curl -s "${API}${ADDR}")
-          PRICE=$(echo "$RESPONSE" | grep -oP '"dex_usd_price":"\K[0-9.]+')
-          if [ -z "$PRICE" ]; then
-            echo "Error: $RESPONSE"
-            exit 1
-          fi
-          FORMATTED_PRICE=$(printf "%.5f" "$PRICE")
-          M=$(printf '\x73\x65\x6e\x64\x4d\x65\x73\x73\x61\x67\x65')
-          TG="${H}api.telegram.org/bot${BOT_TOKEN}/${M}"
-          curl -s -X POST "$TG" -d chat_id="$CHAT_ID" -d text="Цена GRAM: \$${FORMATTED_PRICE}"
