@@ -12,11 +12,11 @@ jobs:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
         run: |
-          RESPONSE=$(curl -s "https://coingecko.com")
-          PRICE=$(echo "$RESPONSE" | grep -oP '"usd":\K[0-9.]+')
+          RESPONSE=$(curl -s "https://geckoterminal.com")
+          PRICE=$(echo "$RESPONSE" | grep -oP '"EQC47093oX5Xhb0xuk2lCr2RhS8rj-vul61u4W2UH5ORmG_O":"\K[0-9.]+')
           if [ -z "$PRICE" ]; then
             echo "Error: $RESPONSE"
             exit 1
           fi
-          FORMATTED_PRICE=$(printf "%.4f" "$PRICE")
+          FORMATTED_PRICE=$(printf "%.5f" "$PRICE")
           curl -s -X POST "https://telegram.org{BOT_TOKEN}/sendMessage" -d chat_id="$CHAT_ID" -d text="Цена GRAM: \$${FORMATTED_PRICE}"
